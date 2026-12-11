@@ -1,42 +1,42 @@
 # PersonGuard
 
-Локальный менеджер паролей для Windows 11 x64. Нативное WPF-приложение без аккаунта, сервера, телеметрии и синхронизации. Сейф — один зашифрованный файл `.pgd`, который открывается мастер-паролем или passkey (Windows WebAuthn PRF). Внутри: записи с сайтом, логином, телефоном и паролем, поиск повторяющихся паролей, группировка по email и схема связей.
+A local password manager for Windows 11 x64. A native WPF app with no account, server, telemetry or sync. The vault is a single encrypted `.pgd` file unlocked with a master password or a passkey (Windows WebAuthn PRF). Inside: entries with a website, login, phone number and password, detection of reused passwords, grouping by email, and a relationship graph.
 
 ![PersonGuard](docs/screenshot.png)
 
 > [!IMPORTANT]
-> Облака и восстановления доступа нет. Храните резервную копию `.pgd` и мастер-пароль отдельно.
+> There is no cloud and no account recovery. Keep a backup of your `.pgd` file and your master password in separate places.
 
-## Безопасность
+## Security
 
-- Argon2id (128 MiB, 4 прохода) и AES-256-GCM; заголовок файла аутентифицирован.
-- Смена мастер-пароля и отключение passkey заменяют ключ шифрования сейфа.
-- Секреты в памяти зашифрованы ключом, привязанным к процессу; другие программы пользователя не могут читать память PersonGuard.
-- Повторное подтверждение перед показом и копированием, автоблокировка, защита окна от захвата экрана, буфер обмена выключен по умолчанию.
+- Argon2id (128 MiB, 4 passes) and AES-256-GCM; the file header is authenticated.
+- Changing the master password or disabling the passkey replaces the vault's encryption key.
+- Secrets in memory are encrypted with a process-bound key; other programs running as the same user cannot read PersonGuard's memory.
+- Re-confirmation before revealing or copying, auto-lock, protection of the window from screen capture; the clipboard is disabled by default.
 
-Модель угроз и ограничения — в [SECURITY.md](SECURITY.md). Независимого аудита не было. Вредоносная программа с правами администратора эту защиту обходит, поэтому работайте под стандартной учётной записью.
+The threat model and limitations are described in [SECURITY.md](SECURITY.md). There has been no independent audit. Malware running with administrator rights can bypass these protections, so use a standard user account.
 
-## Установка
+## Installation
 
-Скачайте `PersonGuard.exe` и `PersonGuard.exe.sha256` из [Releases](../../releases/latest) и сверьте хеш (должно вывести `True`):
+Download `PersonGuard.exe` and `PersonGuard.exe.sha256` from [Releases](../../releases/latest) and verify the hash (it should print `True`):
 
 ```powershell
 (Get-FileHash .\PersonGuard.exe -Algorithm SHA256).Hash -eq (Get-Content .\PersonGuard.exe.sha256).Split()[0]
 ```
 
-Положите exe в `C:\Program Files\PersonGuard`: из папки, доступной для записи без прав администратора, его может подменить вредоносная программа.
+Put the exe in `C:\Program Files\PersonGuard`: in a folder that is writable without administrator rights, malware could replace it.
 
-## Сборка
+## Building
 
-Нужен .NET 10 SDK: локальный в `.dotnet` или в `PATH`.
+Requires the .NET 10 SDK, either locally in `.dotnet` or on `PATH`.
 
 ```powershell
-.\build-desktop.ps1                                                           # build\PersonGuard.exe и .sha256
-.\.dotnet\dotnet.exe run --project .\desktop\PersonGuard.SecurityTests -c Release   # тесты
+.\build-desktop.ps1                                                           # build\PersonGuard.exe and .sha256
+.\.dotnet\dotnet.exe run --project .\desktop\PersonGuard.SecurityTests -c Release   # tests
 ```
 
-Для подписи укажите отпечаток сертификата в `PERSONGUARD_SIGNING_THUMBPRINT`.
+To sign the build, set the certificate thumbprint in `PERSONGUARD_SIGNING_THUMBPRINT`.
 
-## Лицензия
+## License
 
-© 2026 Clarence Everhart (qlarens), [CC BY-NC-ND 4.0](LICENSE). Шрифт Manrope — [SIL OFL 1.1](desktop/PersonGuard.Desktop/Assets/Fonts/Manrope/OFL.txt).
+© 2026 Clarence Everhart (qlarens), [CC BY-NC-ND 4.0](LICENSE). The Manrope font is licensed under the [SIL OFL 1.1](desktop/PersonGuard.Desktop/Assets/Fonts/Manrope/OFL.txt).
